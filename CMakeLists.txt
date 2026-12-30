@@ -1451,6 +1451,10 @@ target_include_directories(metroid_prime2_port PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/platform/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_definitions(metroid_prime2_port PRIVATE TARGET_PC AURORA)
+# mp_port_audio's objects call these; an object library passes no libraries on.
+if(TARGET mp_port_audio)
+    target_link_libraries(metroid_prime2_port PRIVATE rcheevos PNG::PNG)
+endif()
 # PrimedGun Echoes: the OpenXR loader, and the D3D12 bridge's own device calls.
 if(MP_ENABLE_OPENXR)
     target_link_libraries(metroid_prime2_port PRIVATE ${MP_OPENXR_TARGET})
