@@ -16,6 +16,7 @@
 #include "port_vpads.h"
 #include "port_controls.h"
 #include "port_boss_fight.h"
+#include "port_achievements.h"
 #include "port_console.h"
 #include "port_discord.h"
 #include "port_mouse.h"
@@ -6528,6 +6529,16 @@ void Execute(CStateManager& mgr, const std::string& line, std::string& out) {
     sUsage = help->help;
     std::string body;
     sFailure.clear();
+    // What changes play beyond the port's own cheats, which tell of themselves (port_cheats.h, port_warp.h).
+    static constexpr std::string_view kPlay[] = {
+        "kill",    "refill", "damage", "freeze", "send",  "fire",  "bossfight", "hurt",  "setarea", "var",      "spawn",
+        "touch",   "shoot",  "tp",     "give",   "take",  "press", "grapple",   "phazon", "gameevent", "fsm", "statecall",
+        "codecall", "place", "reloadroom", "rezbit", "trigcall", "uevent", "pathfail", "pirateattach", "struggle"};
+    if (args.size() > 1 || args[0] == "refill" || args[0] == "kill") {
+      if (std::find(std::begin(kPlay), std::end(kPlay), std::string_view(args[0])) != std::end(kPlay)) {
+        PortAchievements::NoteCheat();
+      }
+    }
     command.run(mgr, args, body);
     out += body;
     if (sFailure.empty()) {

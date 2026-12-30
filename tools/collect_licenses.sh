@@ -33,6 +33,7 @@ copy "$ROOT/NOTICE" port-notice.txt
 copy "$ROOT/extern/aurora/LICENSE" aurora.txt
 copy "$ROOT/extern/musyx/LICENSE" musyx.txt
 copy "$ROOT/extern/musyx-port/LICENSE" musyx-port.txt
+copy "$ROOT/extern/rcheevos/LICENSE" rcheevos.txt
 copy "$ROOT/extern/GamepadMotionHelpers/LICENSE" gamepadmotionhelpers.txt
 # freetype's LICENSE.TXT only points at the licence it is used under, and the
 # fetched loop below only looks at the package's top level.

@@ -1,5 +1,8 @@
 #include "port_disc_verify.h"
 
+#include <SDL3/SDL_iostream.h>
+#include <nod.h>
+
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -211,6 +214,77 @@ void Shutdown() {
 Result Snapshot() {
   std::lock_guard< std::mutex > lock(sMutex);
   return sResult;
+}
+
+namespace {
+int64_t StreamReadAt(void* user, uint64_t offset, void* out, size_t len) {
+  auto* io = static_cast<SDL_IOStream*>(user);
+  if (io == nullptr || SDL_SeekIO(io, static_cast<Sint64>(offset), SDL_IO_SEEK_SET) < 0) {
+    return -1;
+  }
+  size_t total = 0;
+  while (total < len) {
+    const size_t n = SDL_ReadIO(io, static_cast<uint8_t*>(out) + total, len - total);
+    if (n == 0) {
+      break;
+    }
+    total += n;
+  }
+  return static_cast<int64_t>(total);
+}
+int64_t StreamLen(void* user) {
+  const Sint64 size = user != nullptr ? SDL_GetIOSize(static_cast<SDL_IOStream*>(user)) : -1;
+  return size < 0 ? -1 : size;
+}
+void StreamClose(void* user) {
+  if (user != nullptr) {
+    SDL_CloseIO(static_cast<SDL_IOStream*>(user));
+  }
+}
+} // namespace
+
+void* OpenDisc(const std::string& path) {
+  SDL_IOStream* io = SDL_IOFromFile(path.c_str(), "rb");
+  if (io == nullptr) {
+    return nullptr;
+  }
+  NodDiscStream stream = {};
+  stream.user_data = io;
+  stream.read_at = StreamReadAt;
+  stream.stream_len = StreamLen;
+  stream.close = StreamClose;
+  NodDiscOptions options = {};
+  options.preloader_threads = 1;
+  NodHandle* disc = nullptr;
+  return nod_disc_open_stream(&stream, &options, &disc) == NOD_RESULT_OK ? disc : nullptr;
+}
+
+size_t ReadDisc(void* disc, int64_t offset, void* out, size_t size) {
+  auto* handle = static_cast<NodHandle*>(disc);
+  if (nod_seek(handle, offset, SEEK_SET) != offset) {
+    return 0;
+  }
+  size_t total = 0;
+  while (total < size) {
+    const int64_t n = nod_read(handle, static_cast<uint8_t*>(out) + total, size - total);
+    if (n <= 0) {
+      break;
+    }
+    total += static_cast<size_t>(n);
+  }
+  return total;
+}
+
+void CloseDisc(void* disc) { nod_free(static_cast<NodHandle*>(disc)); }
+
+std::string ReadDiscHeader(const std::string& path, uint8_t out[8]) {
+  void* disc = OpenDisc(path);
+  if (disc == nullptr) {
+    return "can't open the disc image";
+  }
+  const size_t got = ReadDisc(disc, 0, out, 8);
+  CloseDisc(disc);
+  return got == 8 ? "" : "can't read the disc header";
 }
 
 } // namespace PortDiscVerify

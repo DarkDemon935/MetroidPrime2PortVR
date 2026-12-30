@@ -1,6 +1,7 @@
 // The debug free camera (F1 > Debug > Camera > Free camera, the Photo mode key); see port_freecam.h.
 // Stage 1: no tick-blended presentation (MP2 has no per-actor tick generation), no mouse look.
 #include "port_freecam.h"
+#include "port_achievements.h"
 
 #include "port_overlay.h"
 #include "port_third_person.h"
@@ -102,6 +103,7 @@ void SetPose(const Pose& pose, bool /*snap*/) {
 }
 
 bool MovePlayerHere(CStateManager& mgr) {
+  PortAchievements::NoteCheat();
   CPlayer* player = mgr.GetPlayer(0);
   if (!sActive || player == nullptr) {
     return false;

@@ -75,6 +75,14 @@ int sSeamlessPickups = PortOverlay::kSeamlessPickups_Off;
 // PortLogFile::Start reads it before Aurora comes up, so the row only reports the state the next
 // launch will take.
 bool sLogFile = true;
+bool sAchievements = false;
+bool sAchievementEncore = false;
+bool sAchievementSpectator = false;
+int sAchievementPlace = PortOverlay::kAchievementPlace_BottomLeft;
+int sAchievementSize = PortOverlay::kAchievementSize_Medium;
+int sAchievementOrder = PortOverlay::kAchievementOrder_Kind;
+int sAchievementShow = PortOverlay::kAchievementShow_All;
+int sAchievementReminder = PortOverlay::kAchievementReminder_Stay;
 // The gameplay tweaks (`MP2_FAST_MORPH`, `MP2_SPRING_BALL`, `MP2_LOCK_ON_TOGGLE`,
 // `MP2_STICKY_CHARGE`), saved in settings.cfg.
 bool sFastMorph = false;
@@ -1059,6 +1067,18 @@ void SetBoostAnywhere(bool enabled) { sBoostAnywhere = enabled; }
 bool BoostSteerSet() { return sBoostSteer; }
 bool BoostSteer() { return sBoostSteer && !OriginalExperience(); }
 void SetBoostSteer(bool enabled) { sBoostSteer = enabled; }
+bool Achievements() {
+  ReadEnv();
+  return sAchievements && !OriginalExperience();
+}
+bool CheatsOn() {
+  ReadEnv();
+  return !OriginalExperience() &&
+         (sGodMode || sNoDarkAetherDamage || sInfiniteAmmo != 0 || InfiniteBeamAmmo() || MoonJump() || BoostAnywhere() ||
+          BoostSteer() || PhazonShot() || BoostSpeedScale() != 1.f || BoostDurationScale() != 1.f ||
+          DamageTakenMultiplier() < 1.f || DamageDealtMultiplier() > 1.f);
+}
+
 bool PhazonShotSet() { return sPhazonShot; }
 bool PhazonShot() { return sPhazonShot && !OriginalExperience(); }
 void SetPhazonShot(bool enabled) { sPhazonShot = enabled; }

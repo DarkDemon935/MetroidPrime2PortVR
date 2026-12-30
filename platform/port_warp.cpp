@@ -2,6 +2,8 @@
 
 #include "port_warp.h"
 
+#include "port_achievements.h"
+
 #include <atomic>
 #include <cstdio>
 #include <cstdlib>
@@ -62,6 +64,7 @@ SRequest sDeferred;
 bool sBootPending = false;
 
 void Queue(const SRequest& request) {
+  PortAchievements::NoteCheat();
   if (sBootPending && sRequest.kind != EKind::kNone) {
     if (sDeferred.kind == EKind::kNone) {
       std::fprintf(stderr,
@@ -85,6 +88,7 @@ int sLayerCount = 0;
 bool sLayerBusy = false;
 
 void QueueLayer(const SRequest& request) {
+  PortAchievements::NoteCheat();
   if (sLayerCount == kMaxQueuedLayers) {
     std::fprintf(stderr, "[layer] the layer queue is full (%d); dropping layer %d\n",
                  kMaxQueuedLayers, request.delta);

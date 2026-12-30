@@ -753,6 +753,48 @@ else()
     message(STATUS "OpenSSL not found: https:// disabled")
 endif()
 
+# RetroAchievements' library (extern/rcheevos/README.md).
+add_library(rcheevos STATIC EXCLUDE_FROM_ALL
+    extern/rcheevos/src/api/rc_api_common.c
+    extern/rcheevos/src/api/rc_api_info.c
+    extern/rcheevos/src/api/rc_api_runtime.c
+    extern/rcheevos/src/api/rc_api_user.c
+    extern/rcheevos/src/client/rc_client.c
+    extern/rcheevos/src/client/rc_client_async.c
+    extern/rcheevos/src/client/rc_client_do_frame.c
+    extern/rcheevos/src/client/rc_client_external.c
+    extern/rcheevos/src/client/rc_client_game.c
+    extern/rcheevos/src/client/rc_client_info.c
+    extern/rcheevos/src/client/rc_client_load.c
+    extern/rcheevos/src/client/rc_client_raintegration.c
+    extern/rcheevos/src/client/rc_client_server.c
+    extern/rcheevos/src/client/rc_client_user.c
+    extern/rcheevos/src/hash/rc_cdreader.c
+    extern/rcheevos/src/hash/rc_hash.c
+    extern/rcheevos/src/hash/rc_hash_disc.c
+    extern/rcheevos/src/hash/rc_hash_rom.c
+    extern/rcheevos/src/hash/rc_hash_zip.c
+    extern/rcheevos/src/runtime/rc_alloc.c
+    extern/rcheevos/src/runtime/rc_condition.c
+    extern/rcheevos/src/runtime/rc_condset.c
+    extern/rcheevos/src/runtime/rc_consoleinfo.c
+    extern/rcheevos/src/runtime/rc_format.c
+    extern/rcheevos/src/runtime/rc_lboard.c
+    extern/rcheevos/src/runtime/rc_memref.c
+    extern/rcheevos/src/runtime/rc_operand.c
+    extern/rcheevos/src/runtime/rc_richpresence.c
+    extern/rcheevos/src/runtime/rc_runtime.c
+    extern/rcheevos/src/runtime/rc_runtime_progress.c
+    extern/rcheevos/src/runtime/rc_trigger.c
+    extern/rcheevos/src/runtime/rc_typed_value.c
+    extern/rcheevos/src/runtime/rc_value.c
+    extern/rcheevos/src/util/md5.c
+    extern/rcheevos/src/util/rc_compat.c
+    extern/rcheevos/src/util/rc_util.c
+    extern/rcheevos/src/util/rc_version.c)
+target_include_directories(rcheevos PUBLIC extern/rcheevos/include)
+target_compile_definitions(rcheevos PUBLIC RC_HASH_NO_ENCRYPTED)
+
 if(AURORA_SDL3_TARGET)
     add_library(mp_port_audio OBJECT platform/ai_dma.cpp platform/port_controls.cpp
         platform/port_save.cpp platform/port_save_convert.cpp platform/port_save_trilogy.cpp platform/port_save_trilogy_payload.cpp platform/port_savestate.cpp platform/port_beam_ammo.cpp platform/port_savestate_room.cpp platform/port_savestate_fields.cpp platform/port_entity_schema.cpp platform/port_statedump.cpp platform/port_savestate_format.cpp platform/port_randomizer.cpp platform/port_rando_gen.cpp platform/port_rando_models.cpp platform/port_rando_world.cpp platform/port_rando_logic.cpp platform/port_logfile.cpp platform/port_breadcrumb.cpp platform/port_pickup_presentation.cpp
@@ -776,6 +818,8 @@ if(AURORA_SDL3_TARGET)
         platform/input/port_input_devices.cpp platform/input/port_steam_triton_hid.cpp
         platform/input/port_input_user_presets.cpp platform/input/port_input_user_presets_store.cpp
         platform/port_embedded.cpp platform/port_textures.cpp platform/port_zip.cpp platform/port_prime1_tweaks.cpp platform/port_prompts.cpp platform/port_prompt_ring.cpp platform/port_game_ui.cpp platform/port_game_ui_page.cpp platform/port_cheats.cpp platform/port_play_options.cpp platform/port_special_menu.cpp platform/port_skip_prompt.cpp platform/port_menu_hint.cpp platform/port_resume_prompt.cpp platform/port_shader_toast.cpp platform/port_note_toast.cpp platform/port_update_toast.cpp
+        platform/port_achievements.cpp platform/port_guest_memory.cpp platform/port_retroach.cpp platform/port_retroach_disc.cpp
+        platform/debug_ui/achievements_tab.cpp platform/debug_ui/achievement_toast.cpp
         platform/port_discord.cpp
         platform/port_disc_verify.cpp
         platform/port_disc_verify_core.cpp)
@@ -810,6 +854,9 @@ if(AURORA_SDL3_TARGET)
     mp_websocket_tls(mp_port_audio)
     # aurora::core carries ImGui's include directory, which the F1 overlay builds against.
     target_link_libraries(mp_port_audio PRIVATE ${AURORA_SDL3_TARGET} aurora::core)
+    # RetroAchievements (platform/port_retroach.cpp), its pictures, and the plain disc inside an image.
+    target_link_libraries(mp_port_audio PRIVATE rcheevos PNG::PNG aurora::dvd)
+    target_compile_definitions(mp_port_audio PRIVATE MP_PRIMEDGUN_VERSION="${MP_PRIMEDGUN_VERSION}")
     # port_zip.cpp includes <zlib.h>: Aurora provides ZLIB::ZLIB (system or fetched zlib-ng),
     # and Windows has no system header to fall back on.
     if(TARGET ZLIB::ZLIB)
@@ -1232,6 +1279,17 @@ if(AURORA_SDL3_TARGET)
     mp_port_test(port_cannon_repair_tests
         SOURCES tests/port_cannon_repair.cpp platform/port_cannon_repair.cpp
         INCLUDES platform/include)
+    # RetroAchievements: the client against a made-up server, and the memory its conditions read.
+    mp_port_test(port_guest_memory_tests SOURCES tests/port_guest_memory.cpp INCLUDES platform/include)
+    mp_port_test(port_retroach_tests
+        SOURCES tests/port_retroach.cpp platform/port_retroach.cpp platform/port_retroach_disc.cpp platform/port_ws.cpp
+        INCLUDES platform/include
+        DEFINITIONS TARGET_PC MP_PRIMEDGUN_VERSION="test")
+    target_link_libraries(port_retroach_tests PRIVATE rcheevos)
+    if(WIN32)
+        target_link_libraries(port_retroach_tests PRIVATE ws2_32)
+    endif()
+    mp_websocket_tls(port_retroach_tests)
     # The boot's wait for a cold startup compile (platform/include/port_shader_hold.h).
     mp_port_test(port_shader_hold_tests SOURCES tests/port_shader_hold.cpp INCLUDES platform/include)
     mp_port_test(port_shaders_ready_tests SOURCES tests/port_shaders_ready.cpp INCLUDES platform/include)

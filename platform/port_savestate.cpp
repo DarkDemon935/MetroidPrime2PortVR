@@ -9,6 +9,7 @@
 //  - restarts through CStateManager::PortWarpToWorld, which the debug warp uses;
 //  - keeps the outgoing world's pak readable, as PortWarpToWorld does for its own warps, because the
 //    new state's constructor and the warp both stash every pak but the destination's.
+#include "port_achievements.h"
 #include "port_savestate.h"
 #include "port_utf8_path.h"
 
@@ -529,6 +530,7 @@ void SwapGameState(const State& s) {
     CBitStreamReader reader(stream);
     owner = rs_new CGameState(reader);
   }
+  PortAchievements::OnStateLoaded();
   owner->GetPlayerState()->PortApplyBeamAmmo(s.blob.data(), s.blob.size());
   gpGameState = owner.get();
   gpGameState->SystemOptions() = systemOptions;

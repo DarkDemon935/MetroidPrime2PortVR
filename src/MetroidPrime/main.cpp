@@ -253,6 +253,7 @@ extern "C" void AIPortPoll(void);
 #include "port_menu_hint.h"
 #include "port_resume_prompt.h"
 #include "port_shader_toast.h"
+#include "port_achievements.h"
 #include "port_note_toast.h"
 #include "port_special_menu.h"
 #include "port_update_toast.h"
@@ -933,6 +934,7 @@ int CMain::RsMain(int argc, const char* const* argv) {
         PortShaderToast::Draw();
         PortUpdateToast::Draw();
         PortSpecialMenu::Draw();
+        PortAchievements::Tick();
         PortNoteToast::Draw();
         PortMenuHint::Draw();
         CCameraManager::SetPresentationInterpolation(-1.f);
@@ -1129,6 +1131,9 @@ void CMain::StreamNewGameState(bool forceReloadSave) {
 #endif
   }
   gpGameState = mGameGlobalObjects->GameState().get();
+#ifdef TARGET_PC
+  PortAchievements::OnGameLoaded();
+#endif
   gpGameState->SystemOptions() = systemOptions;
   gpGameState->SetCompressedGameStates(states);
   gpGameState->SetCompressedGameOptions(options);
@@ -1161,6 +1166,9 @@ void CMain::ResetGameState() {
   gpGameState = nullptr;
   mGameGlobalObjects->GameState() = rs_new CGameState();
   gpGameState = mGameGlobalObjects->GameState().get();
+#ifdef TARGET_PC
+  PortAchievements::OnGameLoaded();
+#endif
   gpGameState->SystemOptions() = systemOptions;
   gpGameState->GameOptions() = gameOptions;
   gpGameState->GameOptions().EnsureOptions();

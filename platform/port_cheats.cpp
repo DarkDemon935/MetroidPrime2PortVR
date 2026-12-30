@@ -1,5 +1,6 @@
 // The cheats, apart from any menu (include/port_cheats.h).
 #include "port_cheats.h"
+#include "port_achievements.h"
 
 #include "port_overlay.h"
 #include "port_savestate.h"
@@ -147,6 +148,7 @@ std::span< const Item > Keys() { return kKeys; }
 // takes an expansion, and the amount is then set outright: lowering a counter must lower the amount
 // even when the capacity has room for it (which AddPowerUp alone would not do).
 void GrantItem(CPlayerState& ps, CPlayerState::EItemType type, int capacity, int amount) {
+  PortAchievements::NoteCheat();
   ps.AddPowerUp(type, capacity - ps.GetItemCapacity(type));
   ps.SetItemAmount(type, amount);
   // A translator gate reads the inventory once, when its area loads; this has it read again.
@@ -165,6 +167,7 @@ bool FullHealth() {
   if (ps == nullptr) {
     return false;
   }
+  PortAchievements::NoteCheat();
   ps->HealthInfo()->SetHP(ps->CalculateHealth());
   return true;
 }

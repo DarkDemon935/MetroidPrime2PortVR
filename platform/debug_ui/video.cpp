@@ -792,6 +792,8 @@ void BeginTopToastStack() {
   }
 }
 
+float TopToastStackBottom() { return sTopToastNextY; }
+
 void PlaceTopToast(const ImGuiViewport* viewport) {
   ImGui::SetNextWindowPos(ImVec2(viewport->Pos.x + viewport->Size.x * 0.5f, viewport->Pos.y + sTopToastNextY),
                           ImGuiCond_Always, ImVec2(0.5f, 0.f));

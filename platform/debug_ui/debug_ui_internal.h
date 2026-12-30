@@ -218,8 +218,19 @@ void DrawPhotoUI();
 // Top-centre toasts stack instead of overlapping: BeginTopToastStack once per frame before them,
 // then PlaceTopToast before each Begin and TopToastPlaced inside it (MP1's API).
 void BeginTopToastStack();
+// How far down the ones drawn so far this frame reach.
+float TopToastStackBottom();
 void PlaceTopToast(const ImGuiViewport* viewport);
 void TopToastPlaced(const ImGuiViewport* viewport);
+
+// achievement_toast.cpp: for each achievement earned, where sAchievementPlace says.
+void DrawAchievementToast();
+// Shows a sample at once, unless a real one is up; and the same for a challenge, with its reminder.
+void PreviewAchievementToast();
+void PreviewAchievementChallenge();
+// The set's picture at the cursor, dimmed until earned.
+void DrawAchievementBadge(const std::string& badge, bool earned, float size);
+void DrawAchievementsTab(); // achievements_tab.cpp
 
 // controls.cpp
 void DrawControlsOptions();

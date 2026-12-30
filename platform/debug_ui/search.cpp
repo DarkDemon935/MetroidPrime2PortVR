@@ -38,6 +38,7 @@ const DebugPage kDebugPages[] = {
     {"Video", DrawVideoTab},
     {"Enhancements", DrawEnhancementsTab},
     {"Tracker", DrawTrackerTab},
+    {"Achievements", DrawAchievementsTab},
     {"Mods", DrawModsTab},
     // Randomizer page hidden for now (DrawRandomizerTab).
     {"Save states", DrawSaveStatesTab},

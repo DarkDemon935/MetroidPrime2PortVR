@@ -597,6 +597,33 @@ void SetCardBackup(bool enabled);
 // reports what the next launch will do.
 bool LogFile();
 void SetLogFile(bool enabled);
+// RetroAchievements (port_achievements.h; F1 > Achievements): on, and not under Original experience.
+bool Achievements();
+// A cheat that changes play is on, or the damage settings make it easier than the game's: no
+// achievements meanwhile.
+bool CheatsOn();
+// Where the overlay shows their notice, and how large.
+enum EAchievementPlace {
+  kAchievementPlace_BottomLeft,
+  kAchievementPlace_BottomCenter,
+  kAchievementPlace_BottomRight,
+  kAchievementPlace_TopLeft,
+  kAchievementPlace_TopCenter,
+  kAchievementPlace_TopRight,
+  kAchievementPlace_Count
+};
+enum EAchievementSize { kAchievementSize_Small, kAchievementSize_Medium, kAchievementSize_Large, kAchievementSize_Count };
+// The challenges under way (achievements that can be lost) and the progress of the counted ones:
+// not at all, a notice as one starts, or that and a reminder that stays while it lasts.
+enum EAchievementReminder {
+  kAchievementReminder_Off,
+  kAchievementReminder_Notice,
+  kAchievementReminder_Stay,
+  kAchievementReminder_Count
+};
+// The F1 list: by kind or by locked and unlocked, and which of the two it shows.
+enum EAchievementOrder { kAchievementOrder_Kind, kAchievementOrder_State, kAchievementOrder_Count };
+enum EAchievementShow { kAchievementShow_All, kAchievementShow_Locked, kAchievementShow_Unlocked, kAchievementShow_Count };
 // First-person field of view in degrees (`MP_FOV=<deg>`, F1 > Render), or 0 for the game's own 55.
 // Applied by CCameraManager::UpdateCameras, because the first-person camera takes its FOV when it is
 // built; CCameraManager::mFirstPersonFov is what a rebuilt one reads.

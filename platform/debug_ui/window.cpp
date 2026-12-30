@@ -642,6 +642,7 @@ void DrawUI() {
   DrawIgtTimer();
   DrawSkipConfirm();
   DrawUpdateToast();
+  DrawAchievementToast();
   DrawPhotoUI();
 #if defined(PORT_TOUCH_OVERLAY)
   DrawTouchOverlay();
